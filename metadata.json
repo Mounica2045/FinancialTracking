@@ -1,0 +1,6 @@
+{
+  "name": "FinTrack",
+  "description": "Smart Personal Finance Management System for tracking income, expenses, subscriptions, budgets, savings goals, and financial analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
