@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { FirebaseError } from 'firebase/app';
 import {
   onAuthStateChanged,
   signInWithPopup,
@@ -94,10 +95,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Sign-in failed. Please try again.';
-      if (!msg.includes('popup-closed-by-user')) {
-        setAuthError(msg);
+      if (err instanceof FirebaseError) {
+        if (err.code === 'auth/popup-closed-by-user') return;
+        if (err.code === 'auth/unauthorized-domain') {
+          setAuthError(
+            `Google sign-in is not enabled for ${window.location.hostname}. Ask the site administrator to add this domain to Firebase Authentication's authorized domains.`
+          );
+          return;
+        }
       }
+      setAuthError(err instanceof Error ? err.message : 'Sign-in failed. Please try again.');
     } finally {
       setSigningIn(false);
     }
